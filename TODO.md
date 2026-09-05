@@ -90,6 +90,13 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ## Done
 
+### T-018 Hands-free test cycle
+- Priority: P1
+- Area: harness
+- Why: every test run needed a human to reload the plug-in in Sibelius and approve the Sibelius Connect session, so work on the exporter could only proceed at the pace of someone sitting next to it.
+- Done when: one command installs the working-tree plug-ins, restarts Sibelius, approves the Connect prompt and runs the suite with nobody present.
+- Done: 2026-09-06. `tests/run-tests.sh --restart` via `tests/harness/sibelius-ui.sh` (AppleScript/System Events; the host app needs Accessibility permission). Full cycle on the one-case corpus: 26 s. Sibelius refuses nothing on quit when Dolet8Test has closed its scores; the runner stops instead of force-quitting if a save prompt appears.
+
 ### T-007 Version-gate flags for Sibelius 2023 and later
 - Priority: P2
 - Area: exporter

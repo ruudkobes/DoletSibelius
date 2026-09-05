@@ -14,6 +14,7 @@ tests/
   corpus/<case>/notes.md            optional: what the case covers, known PIs
   harness/Dolet8Test.plg            dialog-free export entry point (install with the plug-in)
   harness/sibelius-export.mjs       drives Sibelius over Sibelius Connect (Node >= 22)
+  harness/sibelius-ui.sh            macOS: restart Sibelius, click the Connect approval prompt
   normalize.py                      export -> comparable text
   run-tests.sh                      the runner
   out/                              scratch output, gitignored
@@ -33,10 +34,27 @@ ships.
    Restart Sibelius, or unload/reload in File > Plug-ins > Edit Plug-ins.
 2. For the automated path, enable Sibelius Connect in Sibelius:
    Preferences > Input Devices > Sibelius Connect (default port 1898).
+3. For the hands-free path (`--restart`, macOS only), allow the app that runs the
+   tests (Terminal, VS Code, ...) under System Settings > Privacy & Security >
+   Accessibility. `tests/harness/sibelius-ui.sh` uses System Events to restart
+   Sibelius and to click the Sibelius Connect approval prompt.
 
 ## Running
 
-**Automated** (Sibelius must be running, no scores need to be open):
+**Hands-free** (macOS; installs the working-tree plug-ins, restarts Sibelius so it
+loads them, exports, compares; about 30 s plus export time, no human step):
+
+```sh
+tests/run-tests.sh --restart          # all cases
+tests/run-tests.sh --restart <case>   # one case
+```
+
+Sibelius only reads `.plg` files at startup, so this is the mode to use after every
+edit to a plug-in. It refuses to force-quit: if Sibelius is asking whether to save
+a score, the runner stops and tells you.
+
+**Automated, plug-ins already loaded** (Sibelius must be running, no scores need to
+be open):
 
 ```sh
 tests/run-tests.sh            # all cases
@@ -45,7 +63,8 @@ tests/run-tests.sh <case>     # one case
 
 The runner asks Sibelius to open each score, export it via `Dolet8Test.ExportFile`,
 and close it. The first connection in a Sibelius session pops an approval prompt in
-Sibelius; the session token is cached in `tests/out/` so later runs are silent.
+Sibelius; on macOS it is clicked for you (set `SIBELIUS_AUTO_APPROVE=0` to click it
+yourself), and the session token is cached in `tests/out/` so later runs are silent.
 
 **Manual** (no Sibelius Connect):
 

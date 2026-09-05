@@ -12,9 +12,13 @@
 // tests/harness/Dolet8Test.plg installed in the user plug-ins folder.
 // The first connection in a Sibelius session shows an approval prompt in
 // Sibelius; the returned session token is cached so later runs are silent.
+// On macOS the prompt is clicked automatically via sibelius-ui.sh (needs
+// Accessibility permission); set SIBELIUS_AUTO_APPROVE=0 to click it yourself.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { basename, resolve, join } from "node:path";
+import { basename, resolve, join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawn } from "node:child_process";
 
 const [outDir, ...sibFiles] = process.argv.slice(2);
 if (!outDir || sibFiles.length === 0) {
@@ -44,8 +48,14 @@ function connect(handshake, timeoutMs) {
   });
 }
 
+const clientName = "Dolet8Tests";
+const uiScript = join(dirname(fileURLToPath(import.meta.url)), "sibelius-ui.sh");
+const autoApprove = process.platform === "darwin" && process.env.SIBELIUS_AUTO_APPROVE !== "0";
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function openSession() {
-  const base = { message: "connect", clientName: "Dolet8Tests", handshakeVersion: "1.0" };
+  const base = { message: "connect", clientName, handshakeVersion: "1.0" };
   if (existsSync(tokenFile)) {
     try {
       return await connect({ ...base, sessionToken: readFileSync(tokenFile, "utf8").trim() }, 5000);
@@ -53,10 +63,29 @@ async function openSession() {
       console.error(`cached token rejected (${e.message}); reconnecting with approval prompt`);
     }
   }
-  console.error("Connecting to Sibelius: approve the Dolet8Tests connection in Sibelius if prompted.");
-  const s = await connect({ ...base, plugins: ["Dolet8Test", "Dolet8"] }, 120000);
-  writeFileSync(tokenFile, s.token);
-  return s;
+  console.error(autoApprove
+    ? `Connecting to Sibelius; the ${clientName} approval prompt will be clicked for you.`
+    : `Connecting to Sibelius: approve the ${clientName} connection in Sibelius if prompted.`);
+  const approver = autoApprove ? spawn(uiScript, ["approve", clientName], { stdio: ["ignore", "inherit", "inherit"] }) : null;
+  try {
+    // Just after launch Sibelius accepts the socket but closes it without showing
+    // the prompt; retry those quick closes for a while before giving up.
+    const deadline = Date.now() + 120000;
+    for (;;) {
+      const t0 = Date.now();
+      try {
+        const s = await connect({ ...base, plugins: ["Dolet8Test", "Dolet8"] }, 120000);
+        writeFileSync(tokenFile, s.token);
+        return s;
+      } catch (e) {
+        if (Date.now() - t0 > 3000 || Date.now() > deadline) throw e;
+        console.error(`handshake dropped (${e.message}); Sibelius may still be starting, retrying`);
+        await sleep(3000);
+      }
+    }
+  } finally {
+    approver?.kill();
+  }
 }
 
 function invoke(ws, name, method, args = []) {
