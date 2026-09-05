@@ -31,12 +31,6 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Where: `InitializeXML` line ~146, `LocalizeData`, `AboutBox*` dialogs, `ShowAbout`
 - Notes: dialog window titles cannot be bound to variables; either keep six dialogs for the title bar only or accept an English title.
 
-### T-006 Make ShowTrace a Data setting
-- Priority: P3
-- Area: exporter
-- Why: Debugging requires editing `InitializeData` and risks committing trace-on builds.
-- Done when: `InitializeData` no longer assigns `ShowTrace`; the `ShowTrace` Data entry holds `"0"`; every `if (ShowTrace)` still behaves (note: in a boolean context a non-numeric string is 0, so the value must be `"0"`/`"1"`, not `"false"`/`"true"`); documented in CLAUDE.md.
-
 ### T-007 Version-gate flags for Sibelius 2023 and later
 - Priority: P2
 - Area: exporter
@@ -103,14 +97,21 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ## Done
 
+### T-006 Make ShowTrace a Data setting
+- Priority: P3
+- Area: exporter
+- Why: Debugging requires editing `InitializeData` and risks committing trace-on builds.
+- Done when: `InitializeData` no longer assigns `ShowTrace`; the `ShowTrace` Data entry holds `"0"`; every `if (ShowTrace)` still behaves (note: in a boolean context a non-numeric string is 0, so the value must be `"0"`/`"1"`, not `"false"`/`"true"`); documented in CLAUDE.md.
+- Done: 2026-09-06. Corpus unchanged.
+
 ### T-003 Mask layout blocks in the normaliser
 - Priority: P2
 - Area: tests
 - Why: `<defaults>`, `<print>` and staff/system distances depend on the Sibelius version and house style, not on Dolet. A Sibelius upgrade would fail every case at once and hide real regressions. The existing corpus case already emits 9 `<?DoletSibelius ExtraSpaces...?>` layout PIs.
 - Done when: `tests/normalize.py --mask-layout` strips `<defaults>`, `<print>` and `<staff-layout>`/`<system-layout>` blocks; `run-tests.sh` enables it when `tests/corpus/<case>/mask-layout` exists; default remains exact comparison.
 - Where: `tests/normalize.py`, `tests/run-tests.sh`
-- Done: 2026-09-06, second commit after 5042bd8. Masking is line-based (Dolet writes one element per line); no corpus case opts in yet.
+- Done: 2026-09-06, a1c317b. Masking is line-based (Dolet writes one element per line); no corpus case opts in yet.
 
 ### T-000 Regression harness
-- Done: 2026-09-06, first commit after 5042bd8
+- Done: 2026-09-06, 330d568
 - Golden-file suite in `tests/` driven over Sibelius Connect; documented in `tests/README.md` and CLAUDE.md. The corpus itself (`tests/corpus/`) is gitignored and local-only: the scores are personal arrangements.
