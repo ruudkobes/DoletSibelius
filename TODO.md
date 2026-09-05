@@ -23,14 +23,6 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ## Next
 
-### T-005 Single source of truth for the version string
-- Priority: P2
-- Area: release
-- Why: "8.3" is hard-coded in ~14 places (six dialogs, seven `LocalizeData` cases, `InitializeXML`). Drift is guaranteed on the next bump.
-- Done when: a `_DoletVersion "8.3"` Data entry exists; `InitializeXML` writes `'Dolet ' & _DoletVersion & ' for Sibelius'`; `LocalizeData` builds `_AboutVersion` from it; About dialog Text controls read `_AboutDolet`/`_AboutVersion`/`_AboutCopyright` through their `Value` binding (verify in Sibelius that a Text control shows a bound Data variable); the CLAUDE.md release checklist shrinks to two places (Data entry and readme). Golden files unchanged except the `<software>` line if the version is bumped.
-- Where: `InitializeXML` line ~146, `LocalizeData`, `AboutBox*` dialogs, `ShowAbout`
-- Notes: dialog window titles cannot be bound to variables; either keep six dialogs for the title bar only or accept an English title.
-
 ### T-008 Fix untranslated localisation strings
 - Priority: P3
 - Area: exporter
@@ -89,6 +81,15 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
 
 ## Done
+
+### T-005 Single source of truth for the version string
+- Priority: P2
+- Area: release
+- Why: "8.3" is hard-coded in ~14 places (six dialogs, seven `LocalizeData` cases, `InitializeXML`). Drift is guaranteed on the next bump.
+- Done when: a `_DoletVersion "8.3"` Data entry exists; `InitializeXML` writes `'Dolet ' & _DoletVersion & ' for Sibelius'`; `LocalizeData` builds `_AboutVersion` from it; About dialog Text controls read `_AboutDolet`/`_AboutVersion`/`_AboutCopyright` through their `Value` binding (verify in Sibelius that a Text control shows a bound Data variable); the CLAUDE.md release checklist shrinks to two places (Data entry and readme). Golden files unchanged except the `<software>` line if the version is bumped.
+- Where: `InitializeXML` line ~146, `LocalizeData`, `AboutBox*` dialogs, `ShowAbout`
+- Done: 2026-09-06. `_DoletVersion "8.3"` is the only occurrence left in the code; the six dialogs stay for their translated title bars, their Text controls are bound. Verified live: About dialog shows the bound texts, `<software>` line unchanged, corpus green.
+- Notes: calling `Dolet8.ShowAbout` over Sibelius Connect while the Quick Start window is open hangs the Connect host (the dialog never appears and later handshakes get no reply); close Quick Start first. Sibelius reopens the last score on relaunch, which skips Quick Start.
 
 ### T-018 Hands-free test cycle
 - Priority: P1
