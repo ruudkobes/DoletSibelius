@@ -20,18 +20,22 @@ accessibility_hint() {
   echo "(Terminal, VS Code, ...) under System Settings > Privacy & Security > Accessibility." >&2
 }
 
+# Finder is always running, so counting its windows succeeds exactly when System
+# Events is allowed to drive other processes (the error text is localised; only the
+# exit status is used).
 check() {
   need_mac
-  err=$(osascript -e 'tell application "System Events" to tell process "Finder" to get name of every window' 2>&1 >/dev/null)
-  case "$err" in
-    ""|*"kan niet worden opgevraagd"*|*"Can’t get"*|*"can't get"*) return 0;;
-    *) accessibility_hint; echo "$err" >&2; return 1;;
-  esac
+  if osascript -e 'tell application "System Events" to count windows of process "Finder"' >/dev/null 2>&1; then return 0; fi
+  accessibility_hint; return 1
 }
 
 windows() {
   need_mac
-  osascript -e 'tell application "System Events" to tell process "Sibelius" to get name of every window'
+  osascript -e 'tell application "System Events" to tell process "Sibelius" to get name of every window' 2>/dev/null
+}
+
+window_count() {
+  osascript -e 'tell application "System Events" to count windows of process "Sibelius"' 2>/dev/null || echo unknown
 }
 
 port_open() { lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; }
@@ -40,17 +44,25 @@ restart() {
   need_mac
   if pgrep -x Sibelius >/dev/null; then
     echo "quitting Sibelius ..." >&2
-    # Sibelius takes ~20 s to quit and AppleScript often reports -128 meanwhile; the
-    # process check below is what counts.
-    osascript -e 'with timeout of 5 seconds
-      tell application "Sibelius" to quit
-    end timeout' >/dev/null 2>&1
+    # Sibelius can take ~20 s to quit and AppleScript often reports an error meanwhile;
+    # the process check below is what counts. Quit is sent from the background so a
+    # hung Sibelius (seen once: no windows, quit ignored) cannot stall this script.
+    osascript -e 'tell application "Sibelius" to quit' >/dev/null 2>&1 &
     i=0
     while pgrep -x Sibelius >/dev/null; do
       i=$((i+1))
-      if [ $i -gt 90 ]; then
-        echo "Sibelius did not quit within 90 s. It is probably asking whether to save a score;" >&2
-        echo "answer that by hand, then rerun. Windows: $(windows 2>&1)" >&2
+      if [ $i -gt 45 ]; then
+        n=$(window_count)
+        if [ "$n" = 0 ]; then
+          # No windows means no dialog and nothing unsaved: it is safe to kill.
+          echo "Sibelius ignored quit for 45 s with no windows open; terminating it" >&2
+          pkill -TERM -x Sibelius; sleep 10
+          pgrep -x Sibelius >/dev/null && { pkill -KILL -x Sibelius; sleep 3; }
+          pgrep -x Sibelius >/dev/null && { echo "Sibelius would not die" >&2; exit 1; }
+          break
+        fi
+        echo "Sibelius did not quit within 45 s and has $n window(s) open; it is probably asking" >&2
+        echo "whether to save a score. Answer that by hand, then rerun. Windows: $(windows)" >&2
         exit 1
       fi
       sleep 1
@@ -81,7 +93,12 @@ on run argv
           repeat with w in windows
             try
               if (value of static text 1 of w) contains clientName then
-                click button "Yes" of group 1 of w
+                -- Button labels follow the Sibelius UI language; Yes comes first.
+                if exists button "Yes" of group 1 of w then
+                  click button "Yes" of group 1 of w
+                else
+                  click button 1 of group 1 of w
+                end if
                 return "approved"
               end if
             end try
