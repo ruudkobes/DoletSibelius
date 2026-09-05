@@ -1,0 +1,6 @@
+.DS_Store
+/reference/*
+old_claude_from_other_plugin.md
+/tests/out/
+/tests/corpus/
+__pycache__/

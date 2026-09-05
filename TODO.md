@@ -1,0 +1,115 @@
+# TODO
+
+The work backlog for this repo. One file, plain markdown, no tooling.
+
+## How this file works
+
+- **Sections**: `Now` (at most three items, what is actually being worked on), `Next` (ready to pick up, ordered by value), `Later` (worth doing, not yet shaped), `Done` (kept for a while as a changelog, then pruned).
+- **Item format**: a `### T-nnn Title` heading followed by these fields. IDs are never reused; take the next free number.
+  - `Priority` P1 (blocks other work or fixes wrong output) · P2 (clear value) · P3 (nice to have)
+  - `Area` `tests` · `exporter` · `harness` · `docs` · `release`
+  - `Why` one or two sentences of motivation
+  - `Done when` observable acceptance criteria, testable without the author present
+  - `Where` functions or files to start from (optional)
+  - `Notes` anything learned while working on it (optional)
+- **Picking up work**: move the item to `Now`, add `Owner: <name>, started <date>`. If you stop before finishing, write what you found under `Notes` and move it back.
+- **Finishing**: move to `Done`, replace `Owner` with `Done: <date>, <commit or PR>`. Every exporter change must ship with its golden-file update in the same commit, and `tests/run-tests.sh` must be green.
+- **Adding items**: anything concrete enough to have a `Done when`. Vague ideas go under `Later` as a one-liner until they are shaped. `@todo` comments in `Dolet8.plg` are the upstream author's backlog; when one is picked up, reference it by function name here and delete the comment when done.
+- **For Claude Code**: read `Now` and `Next` before starting; propose new items here rather than in chat when you notice gaps.
+
+## Now
+
+(empty)
+
+## Next
+
+### T-003 Mask layout blocks in the normaliser
+- Priority: P2
+- Area: tests
+- Why: `<defaults>`, `<print>` and staff/system distances depend on the Sibelius version and house style, not on Dolet. A Sibelius upgrade would fail every case at once and hide real regressions. The existing corpus case already emits 9 `<?DoletSibelius ExtraSpaces...?>` layout PIs.
+- Done when: `tests/normalize.py --mask-layout` strips `<defaults>`, `<print>` and `<staff-layout>`/`<system-layout>` blocks; `run-tests.sh` enables it when `tests/corpus/<case>/mask-layout` exists; default remains exact comparison.
+- Where: `tests/normalize.py`, `tests/run-tests.sh`
+
+### T-005 Single source of truth for the version string
+- Priority: P2
+- Area: release
+- Why: "8.3" is hard-coded in ~14 places (six dialogs, seven `LocalizeData` cases, `InitializeXML`). Drift is guaranteed on the next bump.
+- Done when: a `_DoletVersion "8.3"` Data entry exists; `InitializeXML` writes `'Dolet ' & _DoletVersion & ' for Sibelius'`; `LocalizeData` builds `_AboutVersion` from it; About dialog Text controls read `_AboutDolet`/`_AboutVersion`/`_AboutCopyright` through their `Value` binding (verify in Sibelius that a Text control shows a bound Data variable); the CLAUDE.md release checklist shrinks to two places (Data entry and readme). Golden files unchanged except the `<software>` line if the version is bumped.
+- Where: `InitializeXML` line ~146, `LocalizeData`, `AboutBox*` dialogs, `ShowAbout`
+- Notes: dialog window titles cannot be bound to variables; either keep six dialogs for the title bar only or accept an English title.
+
+### T-006 Make ShowTrace a Data setting
+- Priority: P3
+- Area: exporter
+- Why: Debugging requires editing `InitializeData` and risks committing trace-on builds.
+- Done when: `InitializeData` no longer assigns `ShowTrace`; the `ShowTrace` Data entry holds `"0"`; every `if (ShowTrace)` still behaves (note: in a boolean context a non-numeric string is 0, so the value must be `"0"`/`"1"`, not `"false"`/`"true"`); documented in CLAUDE.md.
+
+### T-007 Version-gate flags for Sibelius 2023 and later
+- Priority: P2
+- Area: exporter
+- Why: `AtLeastSib202212` is the newest flag. Sibelius 2023.x to 2026.x added ManuScript features (check the current manual's change list) that Dolet cannot use until gated. Also the current nested-`if` ladder makes adding a flag error-prone.
+- Done when: flags are independent comparisons; one new flag per relevant Sibelius release that added ManuScript API; CLAUDE.md lists them; corpus unchanged.
+- Where: `InitializeData` lines ~6490-6530
+
+### T-008 Fix untranslated localisation strings
+- Priority: P3
+- Area: exporter
+- Why: French, Italian, Spanish and Japanese cases in `Dolet8Parts.plg` and `Dolet8BatchExport.plg` contain English text, and `WriteXML`'s error trace is English-only (`@todo Internationalize` in `WriteXML`).
+- Done when: every `case` in every `LocalizeData` has all keys translated (machine translation reviewed by a speaker is acceptable); the `WriteXML` trace uses a `_WriteError` Data entry with translations.
+
+### T-009 Mid-bar instrument changes
+- Priority: P2
+- Area: exporter
+- Why: `InitializeMeasure` has `@todo !!! This does not handle mid-bar instrument changes`; an instrument change not at position 0 exports with the wrong sound or transposition for part of the bar.
+- Done when: a hand-made case with an instrument change mid-bar exports an `<instrument>`/`<transpose>` change at the correct `<direction>` offset, MusicXML validates, and the golden is reviewed.
+- Where: `InitializeMeasure` ~line 1199, `WriteInstrumentChange`
+
+## Later
+
+### T-001 Fixture builder plug-in (deferred)
+- Priority: P2 · Area: harness · A `Dolet8Fixtures.plg` with `Build(spec, sibPath)` that generates small feature-isolated `.sib` files from a JSON spec over Sibelius Connect, so each exporter change can ship with a tiny test. Dolet reads the same ManuScript model the builder writes. Shape when the corpus becomes the bottleneck.
+
+### T-002 Fixture spec for notations and text (deferred)
+- Priority: P3 · Area: harness · Tuplets, lyrics, text styles, lines, articulations, grace notes in the spec. After T-001.
+
+### T-004 Chord-symbol regression case (deferred)
+- Priority: P2 · Area: tests · A score with 40+ distinct chord symbols and a human-reviewed golden, to pin `ParseChordText*`/`ParseSuffixElement*` before T-010/T-011.
+
+### T-010 Chord symbol international roots (Do, Re, H)
+- Priority: P3 · Area: exporter · `@todo` in `WriteChordSymbolText` and `GetSuffix`. Pin current behaviour with T-004 first.
+
+### T-011 Refactor chord parsing by responsibility
+- Priority: P3 · Area: exporter · Only after T-004 pins behaviour. The length-based split is deliberate; any restructuring must keep goldens identical.
+
+### T-012 Cross-bar double tremolos
+- Priority: P3 · Area: exporter · `@todo` in `WriteNoteRest` and `HasDoubleTremolo`.
+
+### T-013 Beams over barlines
+- Priority: P3 · Area: exporter · `@todo` in `WriteMeasure` ~line 1547; needs lookahead into the next bar.
+
+### T-014 Lyric elisions and hyphen handling
+- Priority: P3 · Area: exporter · `@todo` in `WriteLyricContent` (write elision character; extend to hyphens).
+
+### T-015 Figured bass: changes under a note and extensions
+- Priority: P3 · Area: exporter · Listed as not yet exported in `Dolet8Readme.html`.
+
+### T-016 Fingering substitutions and alternates
+- Priority: P3 · Area: exporter · `@todo` in `WriteText` (treat `2-1` as substitution, `(5)` as alternate).
+
+### T-017 Staff-spacing gaps for system objects and vocal staves
+- Priority: P3 · Area: exporter · `@todo` in `InitializeMeasure` ~line 834 and `InitializeStaffLayout` (vertical justification). Currently logged as `ExtraSpacesAbove/Below` PIs.
+
+### T-018 MusicXML round-trip cases
+- Priority: P3 · Area: tests · Open third-party `.musicxml` in Sibelius, export with Dolet, compare selected elements. Free fixtures at the cost of depending on Sibelius's importer.
+
+### T-019 Windows path corruption workaround
+- Priority: P3 · Area: exporter · `@todo` in `Run`: `SelectFileToSave` returns corrupted data when saving to a parent folder with a shorter name. Verify whether current Sibelius still has the bug before working around it.
+
+### T-020 Performance profile of a large export
+- Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
+
+## Done
+
+### T-000 Regression harness
+- Done: 2026-09-06, uncommitted
+- Golden-file suite in `tests/` driven over Sibelius Connect; documented in `tests/README.md` and CLAUDE.md. The corpus itself (`tests/corpus/`) is gitignored and local-only: the scores are personal arrangements.

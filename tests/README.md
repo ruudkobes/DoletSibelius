@@ -1,0 +1,89 @@
+# Dolet 8 regression tests
+
+Golden-file tests: each Sibelius score in the corpus is exported with the current
+plug-in and the MusicXML is compared, after normalization, with a checked-in
+expected file. No unit-test framework exists for ManuScript, so this is the
+safety net for every change to `Dolet8.plg`.
+
+## Layout
+
+```
+tests/
+  corpus/<case>/<case>.sib          input score (local only, gitignored)
+  corpus/<case>/expected.musicxml   golden output, normalized (UTF-8, LF, no dates)
+  corpus/<case>/notes.md            optional: what the case covers, known PIs
+  harness/Dolet8Test.plg            dialog-free export entry point (install with the plug-in)
+  harness/sibelius-export.mjs       drives Sibelius over Sibelius Connect (Node >= 22)
+  normalize.py                      export -> comparable text
+  run-tests.sh                      the runner
+  out/                              scratch output, gitignored
+```
+
+The corpus is **not committed**: `tests/corpus/` is gitignored because the scores
+are personal arrangements that must not be published. Keep your own corpus
+locally (and back it up outside git); the runner and harness are what the repo
+ships.
+
+## One-time setup
+
+1. `tests/run-tests.sh --install` copies the four Dolet8 plug-ins and
+   `Dolet8Test.plg` into the user plug-ins folder (`~/Library/Application
+   Support/Avid/Sibelius/Plugins/`), reusing whichever subfolder already holds
+   `Dolet8.plg` so Sibelius never loads two copies.
+   Restart Sibelius, or unload/reload in File > Plug-ins > Edit Plug-ins.
+2. For the automated path, enable Sibelius Connect in Sibelius:
+   Preferences > Input Devices > Sibelius Connect (default port 1898).
+
+## Running
+
+**Automated** (Sibelius must be running, no scores need to be open):
+
+```sh
+tests/run-tests.sh            # all cases
+tests/run-tests.sh <case>     # one case
+```
+
+The runner asks Sibelius to open each score, export it via `Dolet8Test.ExportFile`,
+and close it. The first connection in a Sibelius session pops an approval prompt in
+Sibelius; the session token is cached in `tests/out/` so later runs are silent.
+
+**Manual** (no Sibelius Connect):
+
+```sh
+tests/run-tests.sh --prepare  # copies the .sib files to tests/out/
+# In Sibelius: Plug-ins > MusicXML > Translate Folder of Scores to MusicXML, pick tests/out
+tests/run-tests.sh --compare
+```
+
+## Reading results
+
+- `PASS`: normalized output is byte-identical to the golden file.
+- `FAIL`: see `tests/out/<case>.diff`. The summary also shows the count of
+  `<?DoletSibelius ...?>` processing instructions before and after; these are the
+  exporter's own log of things it could not translate, so a rising count means a
+  new gap and a falling count means a real improvement.
+- `MALFORMED`: the output is not well-formed XML (`xmllint`), which importers reject.
+
+## Accepting a change
+
+When a diff is the intended result of your change, review it, then:
+
+```sh
+tests/run-tests.sh --update <case>
+```
+
+Commit the updated `expected.musicxml` together with the plug-in change so the
+diff documents the behaviour change.
+
+## Adding a case
+
+Create `tests/corpus/<name>/`, put `<name>.sib` in it, run the export, review the
+output by hand (it is the *specification*), then `--update <name>`. Prefer small
+scores that isolate one feature (a chord-symbol page, a percussion staff, tuplets
+with ties) over full arrangements; large scores are slow and their diffs are noisy.
+
+## What normalization removes
+
+Only the two volatile identification lines (`<software>Sibelius x.y</software>`
+and `<encoding-date>`), plus encoding and line-ending differences. Everything
+else, including whitespace, is compared exactly.
