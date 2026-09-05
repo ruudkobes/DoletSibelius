@@ -31,13 +31,6 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Where: `InitializeXML` line ~146, `LocalizeData`, `AboutBox*` dialogs, `ShowAbout`
 - Notes: dialog window titles cannot be bound to variables; either keep six dialogs for the title bar only or accept an English title.
 
-### T-007 Version-gate flags for Sibelius 2023 and later
-- Priority: P2
-- Area: exporter
-- Why: `AtLeastSib202212` is the newest flag. Sibelius 2023.x to 2026.x added ManuScript features (check the current manual's change list) that Dolet cannot use until gated. Also the current nested-`if` ladder makes adding a flag error-prone.
-- Done when: flags are independent comparisons; one new flag per relevant Sibelius release that added ManuScript API; CLAUDE.md lists them; corpus unchanged.
-- Where: `InitializeData` lines ~6490-6530
-
 ### T-008 Fix untranslated localisation strings
 - Priority: P3
 - Area: exporter
@@ -96,6 +89,15 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
 
 ## Done
+
+### T-007 Version-gate flags for Sibelius 2023 and later
+- Priority: P2
+- Area: exporter
+- Why: `AtLeastSib202212` is the newest flag. Sibelius 2023.x to 2026.x added ManuScript features (check the current manual's change list) that Dolet cannot use until gated. Also the current nested-`if` ladder makes adding a flag error-prone.
+- Done when: flags are independent comparisons; one new flag per relevant Sibelius release that added ManuScript API; CLAUDE.md lists them; corpus unchanged.
+- Where: `InitializeData` lines ~6490-6530
+- Done: 2026-09-06. Flags are now independent comparisons; corpus unchanged.
+- Notes: the local manual copy has no per-version change list (its only dated note is the 2024.3 `DynamicParts` behaviour change, which Dolet does not depend on), so no new flags were added. Add `AtLeastSib2023xx`/`2024xx` flags when a concrete API need appears.
 
 ### T-006 Make ShowTrace a Data setting
 - Priority: P3

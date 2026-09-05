@@ -77,7 +77,7 @@ Get these right; there is no compiler to catch you.
 - Arrays and dictionaries are reference types; do not build cycles (crashes Sibelius).
 
 **Runtime**
-- `Sibelius.ProgramVersion` is an integer: `19500` = 2019.5, and from 2020 onward `YYYYMMRR` (`20200100` = 2020.1, `20221200` = 2022.12). Feature availability is gated by `AtLeastSib*` flags set in `InitializeData`; add a new flag there rather than sprinkling version checks.
+- `Sibelius.ProgramVersion` is an integer: `19500` = 2019.5, and from 2020 onward `YYYYMMRR` (`20200100` = 2020.1, `20221200` = 2022.12). Feature availability is gated by `AtLeastSib*` flags, each an independent comparison in `InitializeData` (`AtLeastSib20201` TiedInto, `20203` LvTie, `20209` misc additions, `202012` CloseAllWindowsForScore, `20212` command access, `20219` cross-staff, `202212` new barlines and engraving rules). To add one: one comparison line in `InitializeData` plus a bare Data entry next to the existing `AtLeastSib*` entries. Never sprinkle version checks elsewhere.
 - Score objects can become invalid; check with `IsValid(obj)`. Do not add/delete bar items while iterating a bar.
 - `StopPlugin(msg)` aborts into the editor; `ExitPlugin()` exits cleanly.
 - Interpreter options (`SetInterpreterOption(TreatSingleCharacterAsString)`) change semantics and are **not** enabled in this plug-in; single characters behave as numbers in some contexts.
