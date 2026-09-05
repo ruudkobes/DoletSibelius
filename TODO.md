@@ -23,12 +23,6 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ## Next
 
-### T-008 Fix untranslated localisation strings
-- Priority: P3
-- Area: exporter
-- Why: French, Italian, Spanish and Japanese cases in `Dolet8Parts.plg` and `Dolet8BatchExport.plg` contain English text, and `WriteXML`'s error trace is English-only (`@todo Internationalize` in `WriteXML`).
-- Done when: every `case` in every `LocalizeData` has all keys translated (machine translation reviewed by a speaker is acceptable); the `WriteXML` trace uses a `_WriteError` Data entry with translations.
-
 ### T-009 Mid-bar instrument changes
 - Priority: P2
 - Area: exporter
@@ -81,6 +75,13 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
 
 ## Done
+
+### T-008 Fix untranslated localisation strings
+- Priority: P3
+- Area: exporter
+- Why: French, Italian, Spanish and Japanese cases in `Dolet8Parts.plg` and `Dolet8BatchExport.plg` contain English text, and `WriteXML`'s error trace is English-only (`@todo Internationalize` in `WriteXML`).
+- Done when: every `case` in every `LocalizeData` has all keys translated (machine translation reviewed by a speaker is acceptable); the `WriteXML` trace uses a `_WriteError` Data entry with translations.
+- Done: 2026-09-06. Machine translations, not yet reviewed by a speaker. Also fixed the French batch text that said "fichiers Finale" and a stray "L" in the Japanese progress title. Corpus unchanged.
 
 ### T-005 Single source of truth for the version string
 - Priority: P2
