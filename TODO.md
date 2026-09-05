@@ -53,9 +53,6 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 ### T-013 Beams over barlines
 - Priority: P3 · Area: exporter · `@todo` in `WriteMeasure` ~line 1547; needs lookahead into the next bar.
 
-### T-014 Lyric elisions and hyphen handling
-- Priority: P3 · Area: exporter · `@todo` in `WriteLyricContent` (write elision character; extend to hyphens).
-
 ### T-015 Figured bass: changes under a note and extensions
 - Priority: P3 · Area: exporter · Listed as not yet exported in `Dolet8Readme.html`.
 
@@ -75,6 +72,13 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
 
 ## Done
+
+### T-014 Lyric elisions write the separator the reader sees
+- Priority: P3
+- Area: exporter
+- Why: `WriteLyricContent` wrote an empty `<elision/>` unless every elision in a lyric used the same character, and never for regular spaces. Importers render an empty elision as an undertie or nothing, so "1. 'k Ben" came out as "1.‿'k‿Ben".
+- Done when: each `<elision>` carries the character(s) that separated the syllables in Sibelius: space and hard space as themselves, underscore as an undertie, soft hyphen as a hyphen; mixed lyrics handled per boundary.
+- Done: 2026-09-06. Corpus: 36 empty elisions became `<elision> </elision>`; no other change. The two `@todo` comments in `WriteLyricContent` are gone.
 
 ### T-008 Fix untranslated localisation strings
 - Priority: P3
