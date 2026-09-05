@@ -25,10 +25,13 @@ mkdirSync(outDir, { recursive: true });
 const url = process.env.SIBELIUS_CONNECT_URL || "ws://127.0.0.1:1898";
 const tokenFile = process.env.SIBELIUS_TOKEN_FILE || join(outDir, ".sibelius-session-token");
 
-function connect(handshake) {
+// Sibelius answers a handshake with a fresh approval prompt only after the user
+// clicks, so that attempt may wait minutes; a stale cached token is simply never
+// answered, so that attempt must give up quickly (see openSession).
+function connect(handshake, timeoutMs) {
   return new Promise((ok, fail) => {
     const ws = new WebSocket(url);
-    const timer = setTimeout(() => fail(new Error(`timeout connecting to ${url}`)), 120000);
+    const timer = setTimeout(() => fail(new Error(`timeout connecting to ${url}`)), timeoutMs);
     ws.onerror = () => fail(new Error(`cannot connect to ${url}. Is Sibelius running with Sibelius Connect enabled?`));
     ws.onopen = () => ws.send(JSON.stringify(handshake));
     ws.onmessage = (ev) => {
@@ -45,13 +48,13 @@ async function openSession() {
   const base = { message: "connect", clientName: "Dolet8Tests", handshakeVersion: "1.0" };
   if (existsSync(tokenFile)) {
     try {
-      return await connect({ ...base, sessionToken: readFileSync(tokenFile, "utf8").trim() });
+      return await connect({ ...base, sessionToken: readFileSync(tokenFile, "utf8").trim() }, 5000);
     } catch (e) {
       console.error(`cached token rejected (${e.message}); reconnecting with approval prompt`);
     }
   }
   console.error("Connecting to Sibelius: approve the Dolet8Tests connection in Sibelius if prompted.");
-  const s = await connect({ ...base, plugins: ["Dolet8Test", "Dolet8"] });
+  const s = await connect({ ...base, plugins: ["Dolet8Test", "Dolet8"] }, 120000);
   writeFileSync(tokenFile, s.token);
   return s;
 }
