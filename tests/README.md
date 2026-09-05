@@ -84,6 +84,15 @@ with ties) over full arrangements; large scores are slow and their diffs are noi
 
 ## What normalization removes
 
-Only the two volatile identification lines (`<software>Sibelius x.y</software>`
-and `<encoding-date>`), plus encoding and line-ending differences. Everything
-else, including whitespace, is compared exactly.
+By default only the two volatile identification lines (`<software>Sibelius
+x.y</software>` and `<encoding-date>`), plus encoding and line-ending
+differences. Everything else, including whitespace, is compared exactly.
+
+A case can opt in to layout masking by holding an empty marker file
+`tests/corpus/<case>/mask-layout`. The runner then passes `--mask-layout` to
+`normalize.py`, which also drops whole `<defaults>`, `<print>`, `<system-layout>`
+and `<staff-layout>` elements. Their values come from the Sibelius version and
+the score's house style rather than from Dolet, so masking keeps a Sibelius
+upgrade from failing every case at once. Use it for cases that test notation,
+not layout; run `--update <case>` once after adding the marker so the golden is
+masked the same way.

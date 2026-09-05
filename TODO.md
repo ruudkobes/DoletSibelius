@@ -23,13 +23,6 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ## Next
 
-### T-003 Mask layout blocks in the normaliser
-- Priority: P2
-- Area: tests
-- Why: `<defaults>`, `<print>` and staff/system distances depend on the Sibelius version and house style, not on Dolet. A Sibelius upgrade would fail every case at once and hide real regressions. The existing corpus case already emits 9 `<?DoletSibelius ExtraSpaces...?>` layout PIs.
-- Done when: `tests/normalize.py --mask-layout` strips `<defaults>`, `<print>` and `<staff-layout>`/`<system-layout>` blocks; `run-tests.sh` enables it when `tests/corpus/<case>/mask-layout` exists; default remains exact comparison.
-- Where: `tests/normalize.py`, `tests/run-tests.sh`
-
 ### T-005 Single source of truth for the version string
 - Priority: P2
 - Area: release
@@ -110,6 +103,14 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ## Done
 
+### T-003 Mask layout blocks in the normaliser
+- Priority: P2
+- Area: tests
+- Why: `<defaults>`, `<print>` and staff/system distances depend on the Sibelius version and house style, not on Dolet. A Sibelius upgrade would fail every case at once and hide real regressions. The existing corpus case already emits 9 `<?DoletSibelius ExtraSpaces...?>` layout PIs.
+- Done when: `tests/normalize.py --mask-layout` strips `<defaults>`, `<print>` and `<staff-layout>`/`<system-layout>` blocks; `run-tests.sh` enables it when `tests/corpus/<case>/mask-layout` exists; default remains exact comparison.
+- Where: `tests/normalize.py`, `tests/run-tests.sh`
+- Done: 2026-09-06, second commit after 5042bd8. Masking is line-based (Dolet writes one element per line); no corpus case opts in yet.
+
 ### T-000 Regression harness
-- Done: 2026-09-06, uncommitted
+- Done: 2026-09-06, first commit after 5042bd8
 - Golden-file suite in `tests/` driven over Sibelius Connect; documented in `tests/README.md` and CLAUDE.md. The corpus itself (`tests/corpus/`) is gitignored and local-only: the scores are personal arrangements.

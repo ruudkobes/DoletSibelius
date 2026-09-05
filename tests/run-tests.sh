@@ -24,6 +24,12 @@ cases() {
   else ls "$corpus"; fi
 }
 
+# Extra normalize.py flags for a case: an empty marker file tests/corpus/<case>/mask-layout
+# turns on --mask-layout (drop <defaults>, <print>, <system-layout>, <staff-layout>).
+normflags() {
+  if [ -f "$corpus/$1/mask-layout" ]; then echo "--mask-layout"; fi
+}
+
 if [ "$mode" = install ]; then
   plugins="$HOME/Library/Application Support/Avid/Sibelius/Plugins"
   # Reuse the folder that already holds Dolet8.plg so Sibelius never sees two copies.
@@ -55,7 +61,8 @@ fi
 if [ "$mode" = update ]; then
   for c in $selected; do
     if [ -f "$out/$c.musicxml" ]; then
-      python3 "$here/normalize.py" "$out/$c.musicxml" "$corpus/$c/expected.musicxml" && echo "updated $c"
+      # shellcheck disable=SC2046
+      python3 "$here/normalize.py" $(normflags "$c") "$out/$c.musicxml" "$corpus/$c/expected.musicxml" && echo "updated $c"
     else echo "no output for $c in $out"; fi
   done
   exit 0
@@ -66,7 +73,8 @@ for c in $selected; do
   actual_raw="$out/$c.musicxml"; expected="$corpus/$c/expected.musicxml"
   if [ ! -f "$actual_raw" ]; then echo "MISSING  $c (no $actual_raw)"; fail=$((fail+1)); continue; fi
   actual="$out/$c.normalized.musicxml"
-  python3 "$here/normalize.py" "$actual_raw" "$actual"
+  # shellcheck disable=SC2046
+  python3 "$here/normalize.py" $(normflags "$c") "$actual_raw" "$actual"
   if command -v xmllint >/dev/null && ! xmllint --noout "$actual" 2>"$out/$c.xmllint.txt"; then
     echo "MALFORMED $c (see $out/$c.xmllint.txt)"; fail=$((fail+1)); continue
   fi
