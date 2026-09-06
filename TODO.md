@@ -47,9 +47,6 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 ### T-011 Refactor chord parsing by responsibility
 - Priority: P3 · Area: exporter · Only after T-004 pins behaviour. The length-based split is deliberate; any restructuring must keep goldens identical.
 
-### T-012 Cross-bar double tremolos
-- Priority: P3 · Area: exporter · `@todo` in `WriteNoteRest` and `HasDoubleTremolo`.
-
 ### T-013 Beams over barlines
 - Priority: P3 · Area: exporter · `@todo` in `WriteMeasure` ~line 1547; needs lookahead into the next bar.
 
@@ -69,6 +66,14 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
 
 ## Done
+
+### T-012 Cross-bar double tremolos
+- Priority: P3
+- Area: exporter
+- Why: `HasDoubleTremolo` used `NextItem`, which only searches the current bar, so a double tremolo from the last note of a bar to the first note of the next was dropped entirely.
+- Done when: such a tremolo exports `<tremolo type='start'>` on the last note and `<tremolo type='stop'>` on the first note of the next bar, with the same duration check as within a bar; corpus unchanged.
+- Where: `HasDoubleTremolo`
+- Done: 2026-09-06. Corpus unchanged (no double tremolos). Verified with a throwaway plug-in that set `DoubleTremolos = 3` on the last quaver of bar 1 of the corpus score over Sibelius Connect: start in measure 1, stop in measure 2, well-formed. The tremolo state was already per part, so the stop needed no change.
 
 ### T-016 Fingering substitutions and alternates
 - Priority: P3
