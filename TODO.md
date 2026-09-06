@@ -56,9 +56,6 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 ### T-015 Figured bass: changes under a note and extensions
 - Priority: P3 · Area: exporter · Listed as not yet exported in `Dolet8Readme.html`.
 
-### T-016 Fingering substitutions and alternates
-- Priority: P3 · Area: exporter · `@todo` in `WriteText` (treat `2-1` as substitution, `(5)` as alternate).
-
 ### T-017 Staff-spacing gaps for system objects and vocal staves
 - Priority: P3 · Area: exporter · `@todo` in `InitializeMeasure` ~line 834 and `InitializeStaffLayout` (vertical justification). Currently logged as `ExtraSpacesAbove/Below` PIs.
 
@@ -72,6 +69,14 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
 
 ## Done
+
+### T-016 Fingering substitutions and alternates
+- Priority: P3
+- Area: exporter
+- Why: `WriteText` only accepted single digits 0-5 as fingerings; `2-1` and `(5)` fell through to `<words>`, losing the MusicXML `substitution` and `alternate` attributes.
+- Done when: fingering text `2-1` (spaces allowed) exports `<fingering>2</fingering>` followed by `<fingering substitution='yes'>1</fingering>`, `(5)` exports `<fingering alternate='yes'>5</fingering>`, single digits are unchanged, anything else still becomes `<words>`.
+- Where: `WriteText`, `GetFingeringParts`, `IsFingerDigit`, `WriteFingering`
+- Done: 2026-09-06. Corpus unchanged (it has no fingerings). Verified with a throwaway plug-in that added `2-1`, `(5)`, `2 - 1`, `3` and `2-x` to the corpus score over Sibelius Connect and exported without saving: all five came out as specified and the file is well-formed. Multi-line fingerings (`\n\`) keep their per-line offset handling.
 
 ### T-014 Lyric elisions write the separator the reader sees
 - Priority: P3
