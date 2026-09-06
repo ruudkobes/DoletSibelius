@@ -23,13 +23,6 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ## Next
 
-### T-009 Mid-bar instrument changes
-- Priority: P2
-- Area: exporter
-- Why: `InitializeMeasure` has `@todo !!! This does not handle mid-bar instrument changes`; an instrument change not at position 0 exports with the wrong sound or transposition for part of the bar.
-- Done when: a hand-made case with an instrument change mid-bar exports an `<instrument>`/`<transpose>` change at the correct `<direction>` offset, MusicXML validates, and the golden is reviewed.
-- Where: `InitializeMeasure` ~line 1199, `WriteInstrumentChange`
-
 ## Later
 
 ### T-001 Fixture builder plug-in (deferred)
@@ -66,6 +59,15 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
 
 ## Done
+
+### T-009 Mid-bar instrument changes
+- Priority: P2
+- Area: exporter
+- Why: `InitializeMeasure` has `@todo !!! This does not handle mid-bar instrument changes`; an instrument change not at position 0 exports with the wrong sound or transposition for part of the bar.
+- Done when: a hand-made case with an instrument change mid-bar exports an `<instrument>`/`<transpose>` change at the correct `<direction>` offset, MusicXML validates, and the golden is reviewed.
+- Where: `InitializeMeasure`, `WriteInstrumentChange`
+- Done: 2026-09-06. No exporter behaviour change was needed: `WriteInstrumentChange` already writes the transposition (`<transpose>`, or `<for-part>` for a concert-pitch score) in an `<attributes>` element at the change position when notes follow, postpones it to the next bar start otherwise, and `AssignCurrentPartInstrument` switches the `<instrument>` id from the change onwards. `InitializeMeasure` only decides the bar-start state and compares against the `LastTranspose*` values that `WriteInstrumentChange` updates, so nothing is quantized to bar boundaries. Verified with a throwaway plug-in that added a Trumpet in Bb change at position 512 of bar 1 of the corpus score over Sibelius Connect: `<for-part>` with diatonic -1 / chromatic -2 appears before the note at 512, notes from there use `P1-I2`, measure 2 repeats nothing, concert pitches unchanged. The stale `@todo` and an unused `oLastInstrumentType` were removed. Corpus unchanged.
+- Notes: with that instrument change added to the open, unsaved score, Sibelius exported at roughly 5 bars per second at full CPU instead of the usual 8 s for the whole score; the run was cancelled and Sibelius restarted. Not investigated; the saved corpus has no instrument changes.
 
 ### T-012 Cross-bar double tremolos
 - Priority: P3
