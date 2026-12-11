@@ -19,7 +19,13 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ## Now
 
-(empty)
+### T-022 Pitched clef at the end of a bar does not end the percussion clef state
+- Priority: P1 · Area: exporter
+- Owner: Claude, started 2026-12-11
+- Why: after T-021 one part of the reporter's score (a synth, single staff) still exports everything after the treble clef as `<unpitched>`. Its export shows the `<clef>` written as the last item of the bar, so `WriteClefStyle` ran, yet the state stayed. The T-021 reset depended on `GetInstrumentTypeAt` at the position of the pitched clef returning a pitched instrument; that is the only condition that can have failed.
+- Done when: the reporter's synth part exports `<pitch>` after the treble clef, the other parts are unchanged, and `tests/run-tests.sh --restart` is green.
+- Where: `WriteClefStyle`, global `PercussionClefOnPitched`.
+- Notes: fix committed after a code review only, not run in Sibelius: this session had no Accessibility permission, so neither the suite nor a reproduction could run. The fix no longer asks for the instrument at the pitched clef; `PercussionClefOnPitched` records, when the percussion clef starts, that the clef and not an unpitched instrument made the staff unpitched. Not established: what `GetInstrumentTypeAt` returns there (null or something else) and why only this part is affected; a clef stored at position = bar length is the suspect. `PercussionClef` is one global holding one staff number, so percussion clefs on both staves of a grand staff at once are still not tracked.
 
 ## Next
 
@@ -57,6 +63,9 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ### T-020 Performance profile of a large export
 - Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
+
+### T-023 Note under a percussion clef tied into a pitched note
+- Priority: P3 · Area: exporter · A note written while a temporary percussion clef is in force and tied to a note after the pitched clef exports as `<unpitched>` with a tie to a `<pitch>` note; readers may drop the tie. Needs a look-ahead along the tie in `WriteNote`; only for `PercussionClefOnPitched` staves.
 
 ## Done
 
