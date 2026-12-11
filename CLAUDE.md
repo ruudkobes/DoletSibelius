@@ -118,4 +118,4 @@ The exporter is a single-pass, streaming writer: it walks the score staff by sta
 
 ## Making a release
 
-The version lives in one place in the code: the `_DoletVersion` Data entry in `Dolet8.plg` (`"8.4"`). `InitializeXML` builds the `<software>` string from it, `LocalizeData` builds `_AboutVersion` from it, and the six `AboutBox*` dialogs show `_AboutDolet`/`_AboutVersion`/`_AboutCopyright` through their `Value` bindings (only the dialog window titles are still literal, translated text). To release: bump `_DoletVersion`, then update `Dolet8Readme.html` (release notes and installer name). Grep for the old version afterwards.
+The version lives in one place in the code: the `_DoletVersion` Data entry in `Dolet8.plg` (`"8.4.1"`). `InitializeXML` builds the `<software>` string from it, `LocalizeData` builds `_AboutVersion` from it, and the six `AboutBox*` dialogs show `_AboutDolet`/`_AboutVersion`/`_AboutCopyright` through their `Value` bindings (only the dialog window titles are still literal, translated text). To release: bump `_DoletVersion`, then update `Dolet8Readme.html` (release notes and installer name). Grep for the old version afterwards.
