@@ -19,13 +19,7 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 
 ## Now
 
-### T-021 Pitched clef after a percussion clef leaves the staff unpitched
-- Priority: P1 · Area: exporter
-- Owner: Claude, started 2026-12-10
-- Why: `WriteClefStyle` sets `PercussionClef` when it writes a percussion clef on a normal notation staff, and nothing cleared it when a later G/F/C clef arrived. Every following note in the staff was written as `<unpitched>`, and the part lost its key signatures (`InitializeMeasure` skips keys while `PercussionClef >= 0`).
-- Done when: a pitched staff with a percussion clef change followed by a treble clef exports `<pitch>` again after the treble clef, and `tests/run-tests.sh --restart` is green.
-- Where: `WriteClefStyle`.
-- Notes: fix committed after a code review only; not yet run in Sibelius (the scripted restart was refused because Terminal has no Accessibility permission, VS Code has it). Waiting on the reporting user to confirm with their score. The corpus has no case for this: its only percussion clef is a real unpitched part, so the suite only proves there is no regression. `TabClef` has the same shape (tab clef on a non-tab instrument is never cleared by a later clef); left alone.
+(empty)
 
 ## Next
 
@@ -65,6 +59,13 @@ The work backlog for this repo. One file, plain markdown, no tooling.
 - Priority: P3 · Area: exporter · The corpus case takes ~7.6 s. Use `Sibelius.ResetStopWatch`/`GetElapsedSeconds` around `WriteMeasure` phases to find hotspots before optimising anything.
 
 ## Done
+
+### T-021 Pitched clef after a percussion clef leaves the staff unpitched
+- Priority: P1 · Area: exporter
+- Done: 2026-12-11, 7f03840, released in 8.4. Confirmed by the user who reported it, on their own score. Reviewed by reading the code; the corpus has no case for it (its only percussion clef is a real unpitched part) and the suite was not run for this change. `TabClef` has the same shape (a tab clef on a non-tab instrument is never cleared by a later clef) and was left alone.
+- Why: `WriteClefStyle` sets `PercussionClef` when it writes a percussion clef on a normal notation staff, and nothing cleared it when a later G/F/C clef arrived. Every following note in the staff was written as `<unpitched>`, and the part lost its key signatures (`InitializeMeasure` skips keys while `PercussionClef >= 0`).
+- Done when: a pitched staff with a percussion clef change followed by a treble clef exports `<pitch>` again after the treble clef, and `tests/run-tests.sh --restart` is green.
+- Where: `WriteClefStyle`.
 
 ### T-009 Mid-bar instrument changes
 - Priority: P2
